@@ -43,7 +43,12 @@ const POSTS_QUERY = `*[_type == "post" && !(_id in path("drafts.**")) && defined
     tags,
     author { name, bio },
     "cover": coverImage { "url": asset->url, alt, caption },
-    body,
+    // Image blocks inside the body arrive as an asset reference, not a URL.
+    // Resolve them here or PortableText.astro silently skips every one.
+    body[] {
+      ...,
+      _type == "image" => { "url": asset->url }
+    },
     seo { title, description }
   }`;
 

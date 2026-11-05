@@ -378,19 +378,65 @@ complains about this file, `git checkout src/data/site.ts` undoes your change.
 
 ## Field notes (articles)
 
-These are the one thing **not** in this repo. They come from Sanity, project
-`suyliru1`, dataset `production`.
+Field notes are the one thing **not** stored in this repo. They live in Sanity,
+project `suyliru1`, dataset `production`, and are written in a Sanity Studio.
 
-The dataset is currently empty, so `/field-notes/` shows an empty state and the
-RSS feed has no items. That is expected until the first post exists.
+### Opening the Studio
 
-Two things to know when you get there:
+```bash
+cd studio
+npm install        # first time only
+npm run dev        # opens http://localhost:3333
+```
 
-- Only **published** documents appear. Drafts are invisible to the site by
-  design — the build sends no credentials.
-- Publishing in Sanity does **not** rebuild the site. This is a static site, so
-  you need a fresh deploy for a new post to appear: push any commit, or hit
-  "Redeploy" in the Vercel dashboard.
+Log in with the account that owns the Sanity project. The Studio has one
+document type, **Field note** — everything else on the site is Markdown in
+`src/content/`.
+
+To put the Studio on the web so you can write from any browser, without
+running it locally:
+
+```bash
+cd studio
+npm run deploy     # publishes to https://hedgerow.sanity.studio
+```
+
+### Writing a note
+
+| Field | Required | Notes |
+|---|---|---|
+| Title | yes | |
+| URL slug | yes | Generated from the title. The address: `/field-notes/<slug>/` |
+| Published | yes | Orders the feed, newest first |
+| Excerpt | no | 1–2 sentences. Used on the index, in RSS, and as the SEO description |
+| Cover image | no | Alt text is required once an image is added |
+| Author | no | Name and a short bio, shown in the byline box |
+| Tags | no | |
+| Body | no | The note itself |
+| SEO overrides | no | Leave blank to use the title and excerpt |
+
+The body editor offers Heading, Subheading, Pull quote, both list types, bold,
+italic, code, links, and images. Those are exactly the styles the site knows
+how to render — **anything outside that set is skipped silently when the page
+is built**, so stick to the options the editor gives you.
+
+### The two things that surprise people
+
+**Drafts are invisible to the site.** Only published documents are ever
+fetched, because the build sends no credentials. That is deliberate: a token
+in a static build is a token in the repo.
+
+**Publishing does not update the site.** This is a static site, built ahead of
+time. A new note appears only after a fresh deploy — push any commit, or press
+"Redeploy" in the Vercel dashboard. If you will post often, a Sanity webhook
+pointed at a Vercel deploy hook will automate it.
+
+### If the schema and the site disagree
+
+The site's query lives in `src/lib/sanity.ts` and the schema in
+`studio/schemas/post.ts`. **Adding a field in the Studio does not make it
+appear on the site** — it has to be added to the query too, and then rendered.
+They are two halves of one contract.
 
 ---
 

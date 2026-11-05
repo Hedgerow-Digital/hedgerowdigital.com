@@ -39,3 +39,9 @@ docs/*.pdf
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Sanity Studio build artefacts. The studio has its own
+# package.json; its deps are not installed at the repo root.
+studio/node_modules/
+studio/dist/
+studio/.sanity/
