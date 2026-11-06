@@ -11,5 +11,9 @@ export default defineCliConfig({
   },
   /* The hostname of the deployed studio: <name>.sanity.studio */
   studioHost: 'hedgerow',
+  /* Pinned so `sanity deploy` does not prompt for it each time. */
+  deployment: {
+    appId: 'lljoa65fk0ps5hh7a25982oq',
+  },
   autoUpdates: true,
 });
