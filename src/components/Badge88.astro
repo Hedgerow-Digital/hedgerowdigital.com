@@ -24,17 +24,20 @@ const Tag = href ? 'a' : 'span';
 
 <style>
   .b88 {
-    width: 88px;
-    height: 31px;
+    width: 104px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     font-family: var(--font-sans);
-    font-size: 9px;
+    /* 11px minimum: 9px was unreadable, and an accessibility badge nobody
+       can read is the wrong first impression. Tracking goes to zero and the
+       box grows slightly to keep two lines inside 88x31's proportions. */
+    font-size: 11px;
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: 0.02em;
+    line-height: 1.15;
+    letter-spacing: 0;
     border: 2px outset var(--badge-bevel);
     text-decoration: none;
     flex: none;

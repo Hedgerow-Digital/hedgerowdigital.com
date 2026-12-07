@@ -5,6 +5,11 @@
 :root {
   /* Core */
   --visited-link: #9933ff;
+  /* Darker violet for links and any text under 24px. #9933ff only reaches
+     3.91:1 on paper and 3.48:1 on cards, which fails WCAG AA for normal
+     text; this reaches 5.15:1 and 4.58:1. Large display type and button
+     backgrounds keep --visited-link, which passes at 24px and above. */
+  --visited-link-text: #7f1fe6;
   --dialup-midnight: #330066;
   --guestbook-paper: #e1e8d5;
   --websafe-mint: #ccffcc;
@@ -21,6 +26,8 @@
   --text: var(--dialup-midnight);
   --muted: var(--status-bar);
   --accent: var(--visited-link);
+  /* Accent at text sizes. Use this for links and anything under 24px. */
+  --accent-text: var(--visited-link-text);
   --focus: var(--under-construction);
   --rule: rgb(51 0 102 / 0.2);
 
@@ -70,6 +77,8 @@
     --text: #ffffcc;
     --muted: #c9c3d9;
     --accent: #c58cff;
+    /* 7.36:1 on --bg and 6.59:1 on --surface, so no darker variant needed. */
+    --accent-text: #c58cff;
     --rule: rgb(255 255 204 / 0.2);
     --bevel-light: rgb(255 255 204 / 0.25);
     --bevel-dark: rgb(0 0 0 / 0.5);
@@ -82,6 +91,7 @@
   --text: #ffffcc;
   --muted: #c9c3d9;
   --accent: #c58cff;
+  --accent-text: #c58cff;
   --rule: rgb(255 255 204 / 0.2);
   --bevel-light: rgb(255 255 204 / 0.25);
   --bevel-dark: rgb(0 0 0 / 0.5);

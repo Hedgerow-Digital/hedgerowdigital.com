@@ -75,7 +75,10 @@ export async function getFieldNotes(): Promise<FieldNote[]> {
     `?query=${encodeURIComponent(POSTS_QUERY)}`;
 
   try {
-    const response = await fetch(url);
+    // A CMS that stops answering must not hang the build forever. Ten seconds
+    // is generous for a CDN read; past that we fall through to the empty
+    // state, which is the same behaviour as an unreachable dataset.
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
 
     if (!response.ok) {
       console.warn(

@@ -30,8 +30,15 @@ export const site = {
   tagline: 'Cultivating digital work that matters.',
   taglineExtended:
     'Cultivating digital work that matters. Human-first strategy, design, and marketing for the AI era.',
+  /** Spec, Sitewide: the default meta description. */
   description:
-    'Human-first strategy, design, and marketing studio in western Pennsylvania.',
+    'How do ChatGPT, Google AI Overviews, and Perplexity describe your ' +
+    'college? Hedgerow Digital helps higher ed marketing teams find out, ' +
+    'and fix what they get wrong.',
+  /** Spec, Sitewide: appended to the brand on the home page title. */
+  titleSuffix: 'AI search visibility for colleges and universities',
+  /** Spec, Sitewide: replaces "Strategy · Design · Marketing". */
+  heroEyebrow: 'AI visibility · Content · Web, for higher ed',
   url: 'https://hedgerowdigital.com',
   email: 'hello@hedgerowdigital.com',
   locale: 'en-US',
@@ -42,11 +49,22 @@ export const site = {
 } as const;
 
 export const nav: NavItem[] = [
-  { label: 'Services', href: '/services/', icon: 'magnifier' },
+  { label: 'Audit', href: '/audit/', icon: 'magnifier' },
+  { label: 'Services', href: '/services/', icon: 'folder' },
+  { label: 'Index', href: '/ai-visibility-index/', icon: 'monitor' },
   { label: 'Field notes', href: '/field-notes/', icon: 'page' },
   { label: 'About', href: '/about/', icon: 'sprout' },
   { label: 'Contact', href: '/contact/', icon: 'envelope' },
 ];
+
+/**
+ * The persistent call to action beside the nav. /snapshot/ is deliberately
+ * not a nav item: it is the landing page for mail, email and LinkedIn.
+ */
+export const navCta = {
+  label: 'Get your free Snapshot',
+  href: '/snapshot/',
+} as const;
 
 /**
  * 88x31 badges. DESIGN.md allows these in the footer only, and every claim
@@ -62,14 +80,15 @@ export const badges: Badge[] = [
   {
     lines: ['GROWN IN', 'WESTERN PA'],
     background: '#CCFFCC',
-    color: '#9933FF',
+    /* #9933FF on mint is only 4.39:1. #7F1FE6 is 5.78:1. */
+    color: '#7F1FE6',
     title: 'Made in western Pennsylvania.',
   },
   {
-    lines: ['NO TRACKING', 'COOKIES'],
+    lines: ['WCAG', '2.1 AA'],
     background: '#9933FF',
     color: '#FFFFCC',
-    title: 'Cookieless analytics only. Nothing follows you off this site.',
+    title: 'Built to meet WCAG 2.1 AA. See the accessibility statement.',
   },
 ];
 

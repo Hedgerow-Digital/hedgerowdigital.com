@@ -135,14 +135,16 @@ p {
 
 /* ---------- Links ---------- */
 
+/* --accent-text, not --accent: links are body-sized, and #9933ff only makes
+   3.91:1 on paper. Large display type keeps --accent, which passes. */
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-underline-offset: 0.15em;
 }
 
 /* Visited stays violet — it is the brand's namesake. */
 a:visited {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 a:hover {

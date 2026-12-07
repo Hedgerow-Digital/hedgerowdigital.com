@@ -1,12 +1,13 @@
 ---
 /**
- * Site footer: 88x31 badges, the "last updated" stamp, a mailto to the
- * webmaster, and the theme control.
+ * Site footer: the studio statement, 88x31 badges, the subscribe box,
+ * procurement links, the build stamp, and the theme control.
  */
 import Badge88 from './Badge88.astro';
 import PixelIcon from './PixelIcon.astro';
 import Timestamp from './Timestamp.astro';
 import { site, badges } from '../data/site';
+import { config, subscribe } from '../config/site';
 
 interface Props {
   /** Resolved upstream; omitted on pages with no meaningful date. */
@@ -15,19 +16,72 @@ interface Props {
 
 const { updated } = Astro.props;
 const year = new Date().getUTCFullYear();
+
+const footerLinks = [
+  { label: 'Accessibility statement', href: '/accessibility/' },
+  { label: 'Privacy', href: '/privacy/' },
+  { label: 'Vendor info (W-9, insurance)', href: '/vendor-info/' },
+  { label: 'LinkedIn', href: config.social.linkedin },
+  { label: 'RSS', href: '/rss.xml' },
+];
 ---
 
 <footer class="colophon">
-  <div class="colophon__badges" aria-label="Badges">
-    {badges.map((badge) => <Badge88 {...badge} />)}
+  <p class="colophon__statement measure">
+    {site.name} is an independent studio in western Pennsylvania working with
+    colleges and universities across {config.regions}. We use public
+    information only and never touch student data.
+  </p>
+
+  <div class="colophon__top">
+    <div class="colophon__badges" aria-label="Badges">
+      {badges.map((badge) => <Badge88 {...badge} />)}
+    </div>
+
+    <form
+      class="subscribe"
+      action={subscribe.formAction.value ?? `mailto:${config.email}`}
+      method={subscribe.formAction.value ? 'post' : 'get'}
+    >
+      <label class="subscribe__label" for="subscribe-email">
+        Get the Almanac and new Index editions
+      </label>
+      <div class="subscribe__row">
+        <input
+          class="subscribe__input"
+          id="subscribe-email"
+          name={subscribe.formAction.value ? 'email' : 'subject'}
+          type={subscribe.formAction.value ? 'email' : 'text'}
+          autocomplete="email"
+          required
+          placeholder="you@college.edu"
+        />
+        <button class="subscribe__button" type="submit">Subscribe</button>
+      </div>
+      {
+        !subscribe.formAction.value && (
+          <p class="subscribe__note">
+            No list is connected yet, so this opens an email instead.
+          </p>
+        )
+      }
+    </form>
   </div>
+
+  <nav class="colophon__links" aria-label="Footer">
+    {
+      footerLinks.map((link) => (
+        <a href={link.href}>{link.label}</a>
+      ))
+    }
+  </nav>
 
   <div class="colophon__meta">
     <p class="colophon__line">
       <span>&copy; {year} {site.name}</span>
-      <a class="mail" href={`mailto:${site.email}`}>
+      <a class="mail" href={`mailto:${config.email}`}>
         <PixelIcon name="envelope" size={16} />
-        Email the webmaster
+        {config.email}
       </a>
     </p>
 
@@ -95,10 +149,86 @@ const year = new Date().getUTCFullYear();
   .colophon {
     padding: 2rem 0 3rem;
     display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    border-top: 2px solid var(--text);
+    margin-top: 2rem;
+  }
+
+  .colophon__statement {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .colophon__top {
+    display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 1.25rem 2rem;
+    gap: 1.5rem 2rem;
     flex-wrap: wrap;
+  }
+
+  .colophon__links {
+    display: flex;
+    gap: 0.5rem 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.9375rem;
+  }
+
+  /* ---- subscribe ---- */
+
+  .subscribe {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 24rem;
+    width: 100%;
+  }
+
+  .subscribe__label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .subscribe__row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .subscribe__input {
+    flex: 1 1 11rem;
+    min-width: 0;
+    font: inherit;
+    font-size: 0.9375rem;
+    padding: 0.45rem 0.6rem;
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .subscribe__button {
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .subscribe__button:hover {
+    text-decoration: underline;
+  }
+
+  .subscribe__note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--muted);
   }
 
   .colophon__badges {
@@ -109,9 +239,11 @@ const year = new Date().getUTCFullYear();
 
   .colophon__meta {
     display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.35rem 2rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
   }
 
   .colophon__line {
@@ -123,7 +255,6 @@ const year = new Date().getUTCFullYear();
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
   }
 
   .mail {
@@ -151,13 +282,5 @@ const year = new Date().getUTCFullYear();
     text-decoration: underline;
   }
 
-  @media (max-width: 45rem) {
-    .colophon__meta {
-      align-items: flex-start;
-    }
 
-    .colophon__line {
-      justify-content: flex-start;
-    }
-  }
 </style>

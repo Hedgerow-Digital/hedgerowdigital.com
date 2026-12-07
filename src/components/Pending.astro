@@ -1,0 +1,43 @@
+---
+/**
+ * A value the spec left undecided, shown so it cannot ship unnoticed.
+ *
+ * Deliberately loud: dotted outline, the Under Construction yellow, and a
+ * title attribute naming what has to be decided. If one of these reaches
+ * production it will be obvious in a screenshot.
+ */
+import type { Provisional } from '../config/site';
+
+interface Props {
+  of: Provisional<string>;
+  /** Short label shown when the value is null. */
+  label: string;
+}
+
+const { of: value, label } = Astro.props;
+---
+
+{
+  value.value === null ? (
+    <span class="pending" title={value.note} data-pending>
+      [{label} — TBC]
+    </span>
+  ) : (
+    <>{value.value}</>
+  )
+}
+
+<style>
+  .pending {
+    /* Literal colours: this marker must read the same in both themes. */
+    background: var(--under-construction);
+    color: var(--dialup-midnight);
+    border: 1px dotted var(--dialup-midnight);
+    border-radius: 2px;
+    padding: 0 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
