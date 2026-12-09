@@ -8,6 +8,8 @@ import Analytics from '@vercel/analytics/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site, defaultOgImage } from '../data/site';
+import { config } from '../config/site';
+import { organizationSchema, type JsonLd } from '../lib/schema';
 
 interface Props {
   title: string;
@@ -20,6 +22,8 @@ interface Props {
   updated?: Date | undefined;
   publishedTime?: Date | undefined;
   noindex?: boolean;
+  /** Page-specific structured data, emitted after the sitewide Organization. */
+  jsonLd?: JsonLd[];
 }
 
 const {
@@ -31,14 +35,20 @@ const {
   updated,
   publishedTime,
   noindex = false,
+  jsonLd = [],
 } = Astro.props;
 
 /** The home page title is the brand alone; everything else is suffixed. */
 const isHome = Astro.url.pathname === '/';
-const fullTitle = isHome ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
+const fullTitle = isHome
+  ? `${site.name} · ${site.titleSuffix}`
+  : `${title} · ${site.name}`;
 
-const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site.url).href;
-const ogImageUrl = new URL(ogImage, site.url).href;
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, config.url).href;
+const ogImageUrl = new URL(ogImage, config.url).href;
+
+/* Organization on every page, then whatever the page adds. */
+const structuredData = [organizationSchema(), ...jsonLd];
 ---
 
 <!doctype html>
@@ -76,6 +86,12 @@ const ogImageUrl = new URL(ogImage, site.url).href;
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
     <link rel="preconnect" href="https://p.typekit.net" crossorigin />
     <link rel="stylesheet" href="https://use.typekit.net/wde0fbj.css" />
+
+    {
+      structuredData.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />

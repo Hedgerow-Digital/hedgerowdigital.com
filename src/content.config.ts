@@ -27,7 +27,7 @@ const cta = z.object({
 
 /**
  * Copy for a composed section — the headings and buttons that sit between
- * data-driven blocks (the services grid, the featured product). These cannot
+ * data-driven blocks (the services grid, the offer panel). These cannot
  * live in the page body, because collection data is interleaved between them,
  * and CLAUDE.md forbids hard-coding page copy in components.
  *
@@ -37,10 +37,45 @@ const cta = z.object({
 const section = z.object({
   heading: z.string(),
   intro: z.string().optional(),
+  /** Body paragraphs, for sections that are prose between data blocks. */
+  body: z.array(z.string()).optional(),
+  /** Numbered steps, each with a bold lead. */
+  steps: z
+    .array(z.object({ title: z.string(), body: z.string() }))
+    .optional(),
   /** Small link beside the heading, e.g. "All services". */
   link: cta.optional(),
   primaryCta: cta.optional(),
   secondaryCta: cta.optional(),
+});
+
+/**
+ * The home page hero. Every string a visitor reads lives here rather than in
+ * index.astro, per CLAUDE.md.
+ */
+const hero = z.object({
+  eyebrow: z.string().optional(),
+  /** Attribution under the opening paragraph's statistic. */
+  source: z
+    .object({ text: z.string(), linkLabel: z.string(), href: z.string() })
+    .optional(),
+  /** The pull-quote panel beside the opening paragraph. */
+  aside: z.string().optional(),
+  /** Text-only credentials strip. No logos: nothing implies endorsement. */
+  credentials: z.array(z.string()).optional(),
+  /**
+   * The illustrative AI answer card. Institution names here must stay
+   * fictional — a real one would read as a claim about that school.
+   */
+  answerCard: z
+    .object({
+      label: z.string(),
+      question: z.string(),
+      answer: z.string(),
+      schools: z.array(z.string()),
+      sources: z.array(z.string()),
+    })
+    .optional(),
 });
 
 const pages = defineCollection({
@@ -58,12 +93,18 @@ const pages = defineCollection({
     heroMeta: z.array(z.string()).optional(),
     primaryCta: cta.optional(),
     secondaryCta: cta.optional(),
+    /** Eyebrow above the h1. */
+    eyebrow: z.string().optional(),
+    hero: hero.optional(),
     /** Headings for the home page's composed sections. */
     sections: z
       .object({
+        problem: section.optional(),
+        help: section.optional(),
         services: section.optional(),
-        /** `slug` names which product to feature. */
-        product: section.extend({ slug: z.string() }).optional(),
+        indexTeaser: section.optional(),
+        /** The highlighted offer panel. Not a collection: there is one. */
+        offer: section.extend({ eyebrow: z.string().optional() }).optional(),
         contact: section.optional(),
       })
       .optional(),
@@ -80,38 +121,6 @@ const services = defineCollection({
     /** Validated against the real icon set, so a typo fails the build. */
     icon: z.enum(PIXEL_ICON_NAMES),
     order: z.number().int(),
-    /** Slug of a product to cross-link from this service page. */
-    relatedProduct: z.string().optional(),
-    updated,
-  }),
-});
-
-/**
- * Products are distinct from services: a fixed, packaged thing with a price
- * and a turnaround, rather than an ongoing engagement. They are surfaced
- * contextually — on the home page, from service pages, and from field notes —
- * rather than through the main navigation.
- */
-const products = defineCollection({
-  loader: glob({ base: './src/content/products', pattern: '**/*.mdx' }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    icon: z.enum(PIXEL_ICON_NAMES),
-    order: z.number().int(),
-    /** Free text: "$2,500" reads better than a number. */
-    price: z.string().optional(),
-    /** Sits beside the price: "fixed, delivered in two weeks". */
-    priceNote: z.string().optional(),
-    /** "Next start date: October 5", or how many run at once. */
-    availability: z.string().optional(),
-    ctaLabel: z.string().optional(),
-    /** Secondary link under the CTA. */
-    moreLabel: z.string().optional(),
-    /** Small label above the title on a product card. */
-    kicker: z.string().optional(),
-    /** Defaults to a mailto with the product name as the subject. */
-    ctaHref: z.string().optional(),
     updated,
   }),
 });
@@ -133,4 +142,4 @@ const work = defineCollection({
     }),
 });
 
-export const collections = { pages, services, products, work };
+export const collections = { pages, services, work };

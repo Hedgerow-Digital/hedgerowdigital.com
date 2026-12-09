@@ -1,0 +1,319 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import OfferCard from '../components/OfferCard.astro';
+import Pending from '../components/Pending.astro';
+import { resolveUpdated } from '../lib/last-updated';
+import { config, audit, snapshot } from '../config/site';
+import { serviceSchema, faqSchema } from '../lib/schema';
+
+const page = await getEntry('pages', 'audit');
+if (!page) throw new Error('src/content/pages/audit.md is missing.');
+const { Content } = await render(page);
+
+const services = (await getCollection('services')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+/* A small FAQ built only from copy already in the spec — no new claims. */
+const faqs = [
+  {
+    q: 'Who is the Audit for?',
+    a:
+      'Marketing, communications, and enrollment teams at private colleges, ' +
+      'regional publics, and community colleges, especially those with a ' +
+      'handful of programs that carry their enrollment.',
+  },
+  {
+    q: 'How long does it take?',
+    a: `The Audit runs ${audit.length.value ?? 'a fixed number of weeks'}, from kickoff to readout.`,
+  },
+  {
+    q: 'Which AI engines do you test?',
+    a: `${config.engines.join(', ')}, each question run repeatedly because answers vary from run to run.`,
+  },
+  {
+    q: 'Do you need access to student data?',
+    a:
+      'No. We only use public information, so there is nothing for IT or ' +
+      'your privacy office to review.',
+  },
+  {
+    q: 'How do we buy it?',
+    a:
+      'Fixed price, invoiced against a PO. W-9, certificate of insurance, ' +
+      'and vendor forms are ready on request.',
+  },
+];
+
+const jsonLd = [
+  serviceSchema({
+    name: 'AI Visibility Audit',
+    description: page.data.description,
+    url: new URL('/audit/', config.url).href,
+  }),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title="AI Visibility Audit"
+  description={page.data.description}
+  ogImage="/og/audit.png"
+  updated={resolveUpdated(page.data.updated, page.filePath)}
+  jsonLd={jsonLd}
+>
+  <section class="head">
+    <div class="head__grid">
+      <div>
+        <h1>{page.data.title}</h1>
+        <p class="measure lede">{page.data.description}</p>
+      </div>
+
+      <div class="price">
+        <PixelIcon name="magnifier" size={40} />
+        <p class="price__figure">
+          <Pending of={audit.price} label="Price" />
+        </p>
+        <p class="price__note">
+          Fixed price · <Pending of={audit.length} label="Length" />
+        </p>
+        <Button href={`mailto:${config.email}?subject=${encodeURIComponent('AI Visibility Audit')}`}>
+          Book an audit
+        </Button>
+        <a class="price__alt" href="/snapshot/">Start with a free Snapshot</a>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <section class="section">
+    <div class="prose">
+      <Content />
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>
+        <strong>Kickoff (week 1).</strong> Agree on the programs that matter most,
+        the peer schools, and the student questions. We bring a starter set from
+        the Index; you add what admissions hears every day.
+      </li>
+      <li>
+        <strong>Fieldwork (weeks 2–3).</strong> Run every question through
+        ChatGPT, Google AI Overviews and AI Mode, Gemini, Perplexity, and Claude,
+        repeatedly, because answers vary from run to run.
+      </li>
+      <li>
+        <strong>Analysis (weeks 3–4).</strong> Trace each citation back to the
+        page that earned it, and check every claim about you for accuracy.
+      </li>
+      <li>
+        <strong>Readout (week <Pending of={audit.readoutWeek} label="N" />).</strong>
+        Walk through the findings and leave with a plan your web team can start
+        the next Monday.
+      </li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>What a Snapshot looks like</h2>
+    <figure class="sample">
+      <div class="sample__slot" role="img" aria-label="Placeholder for a sample Snapshot page for a fictional Example College.">
+        <PixelIcon name="page" size={48} />
+        <p>Sample Snapshot — <strong>Example College</strong></p>
+        <p class="sample__note">Image placeholder. Drop the artwork at <code>public/images/sample-snapshot.png</code>.</p>
+      </div>
+      <figcaption class="small">A one-page Snapshot for a fictional institution.</figcaption>
+    </figure>
+  </section>
+
+  <hr />
+
+  <section class="section">
+    <OfferCard
+      eyebrow="Free · No call required"
+      heading="Not ready for the full Audit?"
+      body={`Start with a free Snapshot. Five engines, a handful of real student questions, you and three peer schools, side by side. Delivered as a one-page PDF within ${snapshot.turnaround.value ?? 'a few business days'}.`}
+      primaryCta={{ label: 'Get your free Snapshot', href: '/snapshot/' }}
+      secondaryCta={{ label: "What's in it", href: '/snapshot/#whats-in-it' }}
+    />
+
+    <h2 class="after">After the Audit</h2>
+    <p class="measure">
+      Most teams move into content, structure and accessibility work, or
+      ongoing tracking.
+    </p>
+    <ul class="others">
+      {
+        services.map((service) => (
+          <li>
+            <a href={`/services/${service.id}/`}>
+              <PixelIcon name={service.data.icon} size={20} />
+              {service.data.title}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .head {
+    padding: 3.5rem 0 3rem;
+  }
+
+  .head__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+
+  .head h1 {
+    margin-bottom: 1.5rem;
+  }
+
+  .lede {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .price {
+    border: 2px solid var(--dialup-midnight);
+    background: var(--tooltip-cream);
+    color: var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-hard-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    align-items: flex-start;
+    max-width: 24rem;
+    width: 100%;
+    justify-self: end;
+  }
+
+  .price__figure {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 2.5rem;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .price__note {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--status-bar);
+  }
+
+  .price__alt {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--visited-link-text);
+  }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    max-width: var(--measure-read);
+  }
+
+  .steps li {
+    position: relative;
+    padding-left: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: grid;
+    place-items: center;
+    background: var(--visited-link);
+    color: var(--tooltip-cream);
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+
+  .sample {
+    margin: 1.5rem 0 0;
+    max-width: 34rem;
+  }
+
+  .sample__slot {
+    border: 2px dashed var(--dialup-midnight);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .sample__slot p {
+    margin: 0;
+  }
+
+  .sample__note {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .after {
+    margin-top: 3rem;
+  }
+
+  .others {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+
+  .others a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    border: 2px solid var(--dialup-midnight);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+  }
+
+  .others a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 45rem) {
+    .price {
+      justify-self: stretch;
+      max-width: none;
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+/**
+ * The illustrative AI answer in the hero: a student question, a chatbot-style
+ * reply naming three schools, and the sources it leaned on.
+ *
+ * Built in HTML and CSS rather than as an image so it is selectable, readable
+ * by a screen reader, and legible at any width. Institution names come from
+ * content and must stay fictional.
+ *
+ * The whole thing is a <figure> with a caption that says it is illustrative,
+ * so nobody — person or machine — reads it as a real AI response.
+ */
+import PixelIcon from './PixelIcon.astro';
+
+interface Props {
+  label: string;
+  question: string;
+  answer: string;
+  schools: string[];
+  sources: string[];
+}
+
+const { label, question, answer, schools, sources } = Astro.props;
+---
+
+<figure class="answer">
+  <figcaption class="answer__label">
+    <PixelIcon name="monitor" size={14} />
+    {label}
+  </figcaption>
+
+  <div class="answer__thread">
+    <p class="answer__question">
+      <span class="answer__who">Student</span>
+      {question}
+    </p>
+
+    <div class="answer__reply">
+      <p class="answer__who answer__who--ai">AI assistant</p>
+      <p class="answer__text">{answer}</p>
+      <ol class="answer__schools">
+        {schools.map((school) => <li>{school}</li>)}
+      </ol>
+
+      <p class="answer__sourcesLabel">Sources</p>
+      <ul class="answer__sources">
+        {sources.map((source) => <li>{source}</li>)}
+      </ul>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .answer {
+    margin: 0;
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-hard-md);
+    overflow: hidden;
+    max-width: 30rem;
+  }
+
+  .answer__label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--dialup-midnight);
+    color: var(--tooltip-cream);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .answer__thread {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .answer__who {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .answer__question {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    font-weight: 600;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.85rem;
+  }
+
+  .answer__reply {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.85rem;
+  }
+
+  .answer__who--ai {
+    margin-bottom: 0.3rem;
+  }
+
+  .answer__text {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .answer__schools {
+    margin: 0 0 0.9rem;
+    padding-left: 1.2rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  .answer__sourcesLabel {
+    margin: 0 0 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .answer__sources {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .answer__sources li::marker {
+    color: var(--accent);
+  }
+</style>

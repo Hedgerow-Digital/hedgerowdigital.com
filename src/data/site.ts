@@ -97,11 +97,6 @@ export const social: SocialLink[] = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/hedgerow-digital' },
 ];
 
-/**
- * Product surfaced at the end of every field note. Set to null to show none.
- * Must match a filename in src/content/products/.
- */
-export const defaultProductSlug: string | null = 'ai-visibility-audit';
 
 /** Default Open Graph image. Generated in a later phase. */
 export const defaultOgImage = '/og-default.png';

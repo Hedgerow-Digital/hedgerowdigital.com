@@ -1,0 +1,158 @@
+---
+/**
+ * The highlighted offer panel — the free Snapshot on the home page, the Audit
+ * at the foot of a service page.
+ *
+ * Takes plain props rather than a collection entry: there are two offers and
+ * both are described in page frontmatter, so a collection would be ceremony.
+ */
+import Button from './Button.astro';
+import PixelIcon from './PixelIcon.astro';
+import { ctaHref } from '../lib/cta';
+import type { PixelIconName } from '../data/pixel-icons';
+
+interface Cta {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  eyebrow?: string | undefined;
+  heading: string;
+  body?: string | undefined;
+  icon?: PixelIconName;
+  primaryCta?: Cta | undefined;
+  secondaryCta?: Cta | undefined;
+  variant?: 'feature' | 'inline';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  body,
+  icon = 'magnifier',
+  primaryCta,
+  secondaryCta,
+  variant = 'feature',
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={['offer', `offer--${variant}`, className]}>
+  <div class="offer__body">
+    {
+      eyebrow && (
+        <p class="offer__eyebrow">
+          <PixelIcon name={icon} size={16} />
+          {eyebrow}
+        </p>
+      )
+    }
+    <h3 class="offer__title">{heading}</h3>
+    {body && <p class="offer__text">{body}</p>}
+    <slot />
+  </div>
+
+  {
+    (primaryCta || secondaryCta) && (
+      <div class="offer__actions">
+        {primaryCta && (
+          <Button href={ctaHref(primaryCta.href)}>{primaryCta.label}</Button>
+        )}
+        {secondaryCta && (
+          <a class="offer__more" href={ctaHref(secondaryCta.href)}>
+            {secondaryCta.label}
+          </a>
+        )}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* Cream keeps literal colours in both themes: it is a brand surface. */
+  .offer {
+    background: var(--tooltip-cream);
+    color: var(--dialup-midnight);
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+  }
+
+  /* :not(.btn) matters — without it a primary button inside the card is
+     violet text on a violet background and its label disappears. */
+  .offer a:not(.btn) {
+    color: var(--visited-link-text);
+  }
+
+  .offer__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dialup-midnight);
+  }
+
+  .offer__title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.1;
+    margin: 0 0 0.75rem;
+  }
+
+  .offer__text {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .offer__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .offer__more {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  /* ---- feature ---- */
+
+  .offer--feature {
+    box-shadow: var(--shadow-hard-md);
+    padding: 2.25rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem 3rem;
+    align-items: center;
+  }
+
+  .offer--feature .offer__title {
+    font-size: 2.25rem;
+  }
+
+  /* ---- inline ---- */
+
+  .offer--inline {
+    padding: 1.5rem;
+    max-width: var(--measure-read);
+    margin-block: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .offer--inline .offer__title {
+    font-size: 1.5rem;
+  }
+
+  .offer--inline .offer__text {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+</style>
