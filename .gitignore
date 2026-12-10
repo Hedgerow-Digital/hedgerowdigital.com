@@ -45,3 +45,6 @@ docs/*.pdf
 studio/node_modules/
 studio/dist/
 studio/.sanity/
+
+# Snapshot code map for local work. Production uses SNAPSHOT_CODES.
+snapshot-codes.json

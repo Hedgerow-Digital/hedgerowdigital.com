@@ -1,0 +1,435 @@
+---
+import { getEntry, render } from 'astro:content';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import Pending from '../components/Pending.astro';
+import { resolveUpdated } from '../lib/last-updated';
+import { config, snapshot, audit } from '../config/site';
+import { serviceSchema } from '../lib/schema';
+
+const page = await getEntry('pages', 'snapshot');
+if (!page) throw new Error('src/content/pages/snapshot.md is missing.');
+const { Content } = await render(page);
+
+/* The page is static; the two forms post to server endpoints. Status comes
+   back as a query parameter, read by a small inline script so the page can
+   stay prerendered. */
+const jsonLd = [
+  serviceSchema({
+    name: 'AI Visibility Snapshot',
+    description: page.data.description,
+    url: new URL('/snapshot/', config.url).href,
+  }),
+];
+
+const turnaround = snapshot.turnaround.value ?? 'a few business days';
+---
+
+<BaseLayout
+  title="AI Visibility Snapshot"
+  description={page.data.description}
+  ogImage="/og/snapshot.png"
+  updated={resolveUpdated(page.data.updated, page.filePath)}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    {page.data.eyebrow && <p class="hero__eyebrow">{page.data.eyebrow}</p>}
+    <h1>{page.data.title}</h1>
+    <div class="prose measure"><Content /></div>
+  </section>
+
+  {/* Status messages. Hidden until the inline script finds a matching
+      query parameter, so the page itself stays static. */}
+  <div class="status" role="status" aria-live="polite" data-status hidden></div>
+
+  <div class="blocks">
+    <section class="block" id="code">
+      <h2>If you got a letter from us</h2>
+      <p>
+        Enter the code printed on your Snapshot page to see the full results,
+        including every answer and source the engines cited.
+      </p>
+
+      <form class="form" method="post" action="/api/snapshot-code">
+        <div class="field">
+          <label for="snapshot-code">Snapshot code</label>
+          <input
+            id="snapshot-code"
+            name="code"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            placeholder="e.g. HD-4K2M"
+            aria-describedby="snapshot-code-help"
+          />
+          <p class="field__help" id="snapshot-code-help">
+            It's printed at the bottom of the page we mailed you.
+          </p>
+        </div>
+        <button class="btn btn--primary" type="submit">See my results</button>
+      </form>
+    </section>
+
+    <section class="block" id="request">
+      <h2>If you didn't</h2>
+      <p>
+        Tell us your institution and three schools you compete with for
+        students. We'll run the Snapshot and send it to you within {turnaround}.
+      </p>
+
+      <form class="form" method="post" action="/api/snapshot-request">
+        <div class="field">
+          <label for="req-name">Name</label>
+          <input id="req-name" name="name" type="text" autocomplete="name" required />
+        </div>
+
+        <div class="field">
+          <label for="req-title">Title</label>
+          <input id="req-title" name="title" type="text" autocomplete="organization-title" />
+        </div>
+
+        <div class="field">
+          <label for="req-institution">Institution</label>
+          <input
+            id="req-institution"
+            name="institution"
+            type="text"
+            autocomplete="organization"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="req-email">Work email</label>
+          <input id="req-email" name="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="req-peers">
+            Three peer schools <span class="field__optional">(optional)</span>
+          </label>
+          <textarea id="req-peers" name="peers" rows="3"></textarea>
+        </div>
+
+        {/* Honeypot. Hidden from sight and from screen readers; a bot that
+            fills it gets a success response and learns nothing. */}
+        <div class="hp" aria-hidden="true">
+          <label for="company_website">Company website</label>
+          <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button class="btn btn--primary" type="submit">Request my Snapshot</button>
+      </form>
+    </section>
+  </div>
+
+  <hr />
+
+  <section class="section" id="whats-in-it">
+    <h2>What's in a Snapshot</h2>
+    <dl class="whats">
+      <div>
+        <dt>The questions.</dt>
+        <dd>
+          Ten real student questions, like "best small colleges in Pennsylvania
+          for nursing" and "is [your college] worth the cost?"
+        </dd>
+      </div>
+      <div>
+        <dt>The engines.</dt>
+        <dd>{config.engines.join(', ')}.</dd>
+      </div>
+      <div>
+        <dt>The comparison.</dt>
+        <dd>
+          How often you're mentioned against your three peers, and whether the
+          description is accurate.
+        </dd>
+      </div>
+      <div>
+        <dt>The sources.</dt>
+        <dd>Which pages the engines leaned on, yours or someone else's.</dd>
+      </div>
+      <div>
+        <dt>Three fixes.</dt>
+        <dd>The first changes we'd make, in priority order.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="section">
+    <figure class="sample">
+      <div
+        class="sample__slot"
+        role="img"
+        aria-label="Placeholder for a sample Snapshot page for a fictional Example College."
+      >
+        <PixelIcon name="page" size={48} />
+        <p>Sample Snapshot — <strong>Example College</strong></p>
+        <p class="sample__note">
+          Image placeholder. Drop the artwork at
+          <code>public/images/sample-snapshot.png</code>.
+        </p>
+      </div>
+      <figcaption class="small">A one-page Snapshot for a fictional institution.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section">
+    <h2>Fine print</h2>
+    <p class="measure">
+      The Snapshot is free and there's no call required. We use only public
+      information and never request or touch student data. AI answers change
+      from day to day, so treat a Snapshot as a single reading, not a verdict.
+      The full <a href="/audit/">Audit</a> repeats every question many times to
+      get a reliable picture.
+    </p>
+    <p class="measure small">
+      Audit price: <Pending of={audit.price} label="Price" /> · Runs
+      <Pending of={audit.length} label="Length" />.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ email: config.email, turnaround }}>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var box = document.querySelector('[data-status]');
+    if (!box) return;
+
+    var sent = params.get('sent');
+    var error = params.get('error');
+    var code = params.get('code');
+    var message = '';
+    var tone = 'ok';
+
+    if (sent) {
+      // Only ever inserted as text, never as HTML.
+      var to = params.get('email');
+      var valid = to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to);
+      message =
+        'Got it. Your Snapshot will arrive at ' +
+        (valid ? to : 'the address you gave') +
+        ' within ' +
+        turnaround +
+        '. If you would like to talk sooner, reply to the confirmation email ' +
+        'and it comes straight to Mike.';
+    } else if (code === 'unknown') {
+      tone = 'warn';
+      message =
+        'We could not find that code. Check it against the one printed on ' +
+        'your Snapshot page, or request a new one below.';
+    } else if (code === 'empty') {
+      tone = 'warn';
+      message = 'Enter the code printed on your Snapshot page.';
+    } else if (error === 'missing') {
+      tone = 'warn';
+      message = 'Please fill in your name, institution, and work email.';
+    } else if (error === 'email') {
+      tone = 'warn';
+      message = 'That email address does not look right. Check it and try again.';
+    } else if (error === 'unconfigured') {
+      tone = 'warn';
+      message =
+        'The request form is not connected yet. Email ' +
+        email +
+        ' and Mike will run your Snapshot.';
+    } else if (error === 'send') {
+      tone = 'warn';
+      message =
+        'Something went wrong sending that. Email ' +
+        email +
+        ' and we will sort it out.';
+    }
+
+    if (!message) return;
+    box.textContent = message;
+    box.classList.add('status--' + tone);
+    box.hidden = false;
+    box.scrollIntoView({ block: 'center' });
+  })();
+</script>
+
+<style>
+  .hero {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .hero__eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero h1 {
+    margin-bottom: 1.25rem;
+  }
+
+  .status {
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    background: var(--websafe-mint);
+    color: var(--dialup-midnight);
+  }
+
+  .status--warn {
+    background: var(--under-construction);
+  }
+
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .block {
+    border: 2px solid var(--dialup-midnight);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 1.75rem;
+  }
+
+  .block h2 {
+    font-size: 1.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .block > p {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: 1.25rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .field label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .field__optional {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .field input,
+  .field textarea {
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.55rem 0.7rem;
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+  }
+
+  .field__help {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Off-screen rather than display:none — some bots skip hidden inputs. */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* Matches Button.astro's primary variant; these are real submit buttons. */
+  .btn--primary {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--dialup-midnight);
+    background: var(--visited-link);
+    color: var(--tooltip-cream);
+    box-shadow: var(--shadow-hard-sm);
+    cursor: pointer;
+  }
+
+  .btn--primary:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn--primary:active {
+      transform: none;
+    }
+  }
+
+  .whats {
+    margin: 1.5rem 0 0;
+    max-width: var(--measure-read);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .whats dt {
+    font-weight: 700;
+    display: inline;
+  }
+
+  .whats dd {
+    margin: 0;
+    display: inline;
+  }
+
+  .whats > div {
+    line-height: 1.6;
+  }
+
+  .sample {
+    margin: 0;
+    max-width: 34rem;
+  }
+
+  .sample__slot {
+    border: 2px dashed var(--dialup-midnight);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .sample__slot p {
+    margin: 0;
+  }
+
+  .sample__note {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+</style>

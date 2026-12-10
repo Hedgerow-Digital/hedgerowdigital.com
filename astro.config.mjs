@@ -2,16 +2,30 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://hedgerowdigital.com',
+  /* Static everywhere. The two /api routes opt out with
+     `export const prerender = false`, which is all the adapter needs. */
   output: 'static',
+  adapter: vercel(),
   trailingSlash: 'always',
   build: {
     // Emit /about/index.html so URLs match the trailing-slash routes above.
     format: 'directory',
   },
+  /* 301s for the higher-ed rewrite's renamed routes. Mirrored in
+     vercel.json so previews and the production edge behave the same. */
+  redirects: {
+    '/products': '/audit/',
+    '/products/ai-visibility-audit': '/audit/',
+    '/services/content-strategy': '/services/program-content/',
+    '/services/web-design': '/services/structure-accessibility/',
+    '/services/growth-marketing': '/services/enrollment-marketing/',
+  },
+
   integrations: [
     mdx(),
     sitemap({

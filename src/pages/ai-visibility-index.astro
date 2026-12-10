@@ -1,0 +1,252 @@
+---
+/**
+ * The AI Visibility Index.
+ *
+ * The spec calls this /index. That collides with Astro's homepage routing —
+ * src/pages/index.astro is the site root — so it lives at
+ * /ai-visibility-index/ and the nav labels it "Index".
+ */
+import { getEntry, render } from 'astro:content';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import Pending from '../components/Pending.astro';
+import { resolveUpdated } from '../lib/last-updated';
+import { config, index as indexConfig } from '../config/site';
+
+const page = await getEntry('pages', 'ai-visibility-index');
+if (!page) throw new Error('src/content/pages/ai-visibility-index.md is missing.');
+const { Content } = await render(page);
+
+/* Past and upcoming editions, newest first. Empty until the first one ships. */
+const editions: { name: string; region: string; month: string; href: string }[] = [];
+---
+
+<BaseLayout
+  title="AI Visibility Index"
+  description={page.data.description}
+  ogImage="/og/index.png"
+  updated={resolveUpdated(page.data.updated, page.filePath)}
+>
+  {/* Masthead, borrowing the printed newspaper's treatment so print and web
+      read as one publication. */}
+  <section class="masthead">
+    <p class="masthead__kicker">
+      The Hedgerow AI Visibility Index
+      <span class="masthead__sep" aria-hidden="true">·</span>
+      <Pending of={indexConfig.currentEdition} label="Edition, Month Year" />
+    </p>
+    <h1 class="masthead__title">{page.data.title}</h1>
+    <p class="masthead__standfirst">
+      We asked AI engines the questions prospective students ask about colleges
+      in {config.regions},
+      <Pending of={indexConfig.runsPerQuestion} label="number" /> times each,
+      and recorded who got recommended, who got cited, and who got left out.
+    </p>
+
+    <div class="masthead__actions">
+      <Button href="/snapshot/">Read the latest edition</Button>
+      <Button variant="secondary" href={`mailto:${config.email}?subject=${encodeURIComponent('Index print edition')}`}>
+        Get the print edition
+      </Button>
+    </div>
+  </section>
+
+  <hr />
+
+  <section class="section">
+    <h2>Headline findings</h2>
+    <div class="stats">
+      <article class="stat">
+        <p class="stat__figure"><Pending of={indexConfig.stats[0]!} label="X%" /></p>
+        <p class="stat__label">
+          of answers cited a ranking or review site before any college's own page.
+        </p>
+      </article>
+      <article class="stat">
+        <p class="stat__figure"><Pending of={indexConfig.stats[1]!} label="X of Y" /></p>
+        <p class="stat__label">
+          institutions were never named in answers about their own flagship
+          programs.
+        </p>
+      </article>
+      <article class="stat">
+        <p class="stat__figure"><Pending of={indexConfig.stats[2]!} label="X%" /></p>
+        <p class="stat__label">
+          of answers contained at least one outdated or wrong fact about
+          tuition, deadlines, or programs.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>How we ran it</h2>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="small measure">
+      Fieldwork ran <Pending of={indexConfig.fieldworkDates} label="dates" />,
+      with each question repeated
+      <Pending of={indexConfig.runsPerQuestion} label="number" /> times.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Where your school stands</h2>
+    <p class="measure">
+      The public edition shows regional patterns and the top performers. If
+      you'd like to see your institution's full results,
+      <a href="/snapshot/">request your Snapshot</a>. We share it with you
+      directly, not in public.
+    </p>
+  </section>
+
+  <hr />
+
+  <section class="section">
+    <h2>Editions</h2>
+    {
+      editions.length === 0 ? (
+        <p class="measure empty">
+          The first edition is in production. Editions will be listed here,
+          newest first, each with its region, month, and a link to the PDF.
+        </p>
+      ) : (
+        <ul class="editions">
+          {editions.map((edition) => (
+            <li>
+              <a href={edition.href}>
+                <span class="editions__name">{edition.name}</span>
+                <span class="editions__meta small">
+                  {edition.region} · {edition.month}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  /* Editorial masthead: heavy rules above and below, the way the printed
+     edition sets its nameplate. */
+  .masthead {
+    padding: 2.5rem 0 2.5rem;
+    border-bottom: 4px double var(--text);
+  }
+
+  .masthead__kicker {
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .masthead__sep {
+    color: var(--accent);
+  }
+
+  .masthead__title {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+    max-width: 18ch;
+  }
+
+  .masthead__standfirst {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    line-height: 1.45;
+    max-width: 48ch;
+    margin: 0;
+  }
+
+  .masthead__actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.75rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .stat {
+    border: 2px solid var(--dialup-midnight);
+    background: var(--tooltip-cream);
+    color: var(--dialup-midnight);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-hard-sm);
+    padding: 1.5rem;
+  }
+
+  .stat__figure {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 2.75rem;
+    line-height: 1;
+    margin: 0 0 0.6rem;
+  }
+
+  .stat__label {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .empty {
+    border-left: 3px solid var(--accent);
+    padding-left: 1.25rem;
+    font-style: italic;
+  }
+
+  .editions {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+
+  .editions li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .editions li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .editions a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 0;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .editions a:hover .editions__name {
+    text-decoration: underline;
+  }
+
+  .editions__name {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+</style>

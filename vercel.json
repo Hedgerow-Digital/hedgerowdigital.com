@@ -3,7 +3,30 @@
 
   "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist",
 
-  "trailingSlash": true
+  "trailingSlash": true,
+
+  "redirects": [
+    {
+      "source": "/products/ai-visibility-audit",
+      "destination": "/audit/",
+      "permanent": true
+    },
+    { "source": "/products", "destination": "/audit/", "permanent": true },
+    {
+      "source": "/services/content-strategy",
+      "destination": "/services/program-content/",
+      "permanent": true
+    },
+    {
+      "source": "/services/web-design",
+      "destination": "/services/structure-accessibility/",
+      "permanent": true
+    },
+    {
+      "source": "/services/growth-marketing",
+      "destination": "/services/enrollment-marketing/",
+      "permanent": true
+    }
+  ]
 }

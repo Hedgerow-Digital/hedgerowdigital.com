@@ -3,25 +3,55 @@ import { getEntry, render } from 'astro:content';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
-import { site } from '../data/site';
+import PixelIcon from '../components/PixelIcon.astro';
+import Pending from '../components/Pending.astro';
+import { config, about as aboutConfig } from '../config/site';
 import { resolveUpdated } from '../lib/last-updated';
+import { personSchema } from '../lib/schema';
 
 const page = await getEntry('pages', 'about');
 if (!page) throw new Error('src/content/pages/about.md is missing.');
 const { Content } = await render(page);
+
+const jsonLd = [personSchema()];
 ---
 
 <BaseLayout
   title="About"
   description={page.data.description}
   updated={resolveUpdated(page.data.updated, page.filePath)}
+  jsonLd={jsonLd}
 >
   <section class="head">
     <h1>{page.data.title}</h1>
   </section>
 
-  <div class="prose body">
-    <Content />
+  <div class="about__grid">
+    <div class="prose body">
+      <Content />
+    </div>
+
+    <figure class="headshot">
+      {
+        aboutConfig.headshot.value ? (
+          <img
+            src={aboutConfig.headshot.value}
+            alt="Mike Kozak, founder of Hedgerow Digital."
+            width="320"
+            height="400"
+          />
+        ) : (
+          <div class="headshot__slot">
+            <PixelIcon name="sprout" size={40} />
+            <p><Pending of={aboutConfig.headshot} label="Headshot" /></p>
+            <p class="headshot__note">
+              A real photo, outdoors, not a studio portrait.
+            </p>
+          </div>
+        )
+      }
+      <figcaption class="small">Mike Kozak</figcaption>
+    </figure>
   </div>
 
   <section class="section">
@@ -33,7 +63,7 @@ const { Content } = await render(page);
         </p>
       </div>
       <div class="callout__actions">
-        <Button href={`mailto:${site.email}`}>Email the studio</Button>
+        <Button href={`mailto:${config.email}`}>Email the studio</Button>
         <a href="/services/">Or start with a service</a>
       </div>
     </div>
@@ -41,6 +71,62 @@ const { Content } = await render(page);
 </BaseLayout>
 
 <style>
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    gap: 2rem 3rem;
+    align-items: start;
+    padding-bottom: 3.5rem;
+  }
+
+  .headshot {
+    margin: 0;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .headshot img {
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--dialup-midnight);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-hard-md);
+  }
+
+  .headshot__slot {
+    border: 2px dashed var(--dialup-midnight);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 2rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: center;
+    aspect-ratio: 4 / 5;
+    justify-content: center;
+  }
+
+  .headshot__slot p {
+    margin: 0;
+  }
+
+  .headshot__note {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 52rem) {
+    .about__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .headshot {
+      position: static;
+      max-width: 18rem;
+    }
+  }
+
   .head {
     padding: 3.5rem 0 2rem;
   }

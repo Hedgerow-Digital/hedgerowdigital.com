@@ -5,8 +5,10 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/Button.astro';
 import PixelIcon from '../../components/PixelIcon.astro';
-import { site } from '../../data/site';
+import OfferCard from '../../components/OfferCard.astro';
+import { config } from '../../config/site';
 import { resolveUpdated } from '../../lib/last-updated';
+import { serviceSchema } from '../../lib/schema';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const services = await getCollection('services');
@@ -29,12 +31,21 @@ const all = (await getCollection('services')).sort(
 );
 const others = all.filter((s) => s.id !== service.id);
 
+const jsonLd = [
+  serviceSchema({
+    name: service.data.title,
+    description: service.data.summary,
+    url: new URL(`/services/${service.id}/`, config.url).href,
+  }),
+];
+
 ---
 
 <BaseLayout
   title={service.data.title}
   description={service.data.summary}
   updated={resolveUpdated(service.data.updated, service.filePath)}
+  jsonLd={jsonLd}
 >
   <section class="head">
     <p class="crumb small">
@@ -56,10 +67,8 @@ const others = all.filter((s) => s.id !== service.id);
             <p class="price__figure price__figure--tbd">Priced per project</p>
           )
         }
-        {/* Never lowercase the title — it turns "AI Visibility Audit" into
-            "ai visibility audit". Sentence case comes from the leading word. */}
-        <Button href={`mailto:${site.email}?subject=${encodeURIComponent(service.data.title)}`}>
-          Ask about the {service.data.title}
+        <Button href={`mailto:${config.email}?subject=${encodeURIComponent(service.data.title)}`}>
+          Ask about this work
         </Button>
       </div>
     </div>
@@ -71,6 +80,17 @@ const others = all.filter((s) => s.id !== service.id);
     <div class="prose">
       <Content />
     </div>
+  </section>
+
+  <section class="section">
+    <OfferCard
+      variant="inline"
+      eyebrow="Start here"
+      heading="Not sure where to start?"
+      body="The free Snapshot shows how five AI engines answer real student questions about you and three peer schools."
+      primaryCta={{ label: 'Get your free Snapshot', href: '/snapshot/' }}
+      secondaryCta={{ label: 'Or see how the Audit works', href: '/audit/' }}
+    />
   </section>
 
   <hr />
