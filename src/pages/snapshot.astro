@@ -51,7 +51,7 @@ const turnaround = snapshot.turnaround.value ?? 'a few business days';
         including every answer and source the engines cited.
       </p>
 
-      <form class="form" method="post" action="/api/snapshot-code">
+      <form class="form" method="post" action="/api/snapshot-code/">
         <div class="field">
           <label for="snapshot-code">Snapshot code</label>
           <input
@@ -79,7 +79,7 @@ const turnaround = snapshot.turnaround.value ?? 'a few business days';
         students. We'll run the Snapshot and send it to you within {turnaround}.
       </p>
 
-      <form class="form" method="post" action="/api/snapshot-request">
+      <form class="form" method="post" action="/api/snapshot-request/">
         <div class="field">
           <label for="req-name">Name</label>
           <input id="req-name" name="name" type="text" autocomplete="name" required />

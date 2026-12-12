@@ -1,32 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-
   "framework": "astro",
   "buildCommand": "npm run build",
-
-  "trailingSlash": true,
-
-  "redirects": [
-    {
-      "source": "/products/ai-visibility-audit",
-      "destination": "/audit/",
-      "permanent": true
-    },
-    { "source": "/products", "destination": "/audit/", "permanent": true },
-    {
-      "source": "/services/content-strategy",
-      "destination": "/services/program-content/",
-      "permanent": true
-    },
-    {
-      "source": "/services/web-design",
-      "destination": "/services/structure-accessibility/",
-      "permanent": true
-    },
-    {
-      "source": "/services/growth-marketing",
-      "destination": "/services/enrollment-marketing/",
-      "permanent": true
-    }
-  ]
+  "_comment": "Routing is deliberately not configured here. @astrojs/vercel writes .vercel/output/config.json from astro.config.mjs, which already emits the trailing-slash 308s and the rename 301s. Declaring them in both places would be two sources of truth that drift apart."
 }
