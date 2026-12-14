@@ -16,8 +16,11 @@ export default defineConfig({
     // Emit /about/index.html so URLs match the trailing-slash routes above.
     format: 'directory',
   },
-  /* 301s for the higher-ed rewrite's renamed routes. Mirrored in
-     vercel.json so previews and the production edge behave the same. */
+  /* 301s for the higher-ed rewrite's renamed routes.
+     These are the single source of truth for routing: @astrojs/vercel
+     compiles them into .vercel/output/config.json along with the
+     trailing-slash 308s. Do not restate them in vercel.json — that file
+     rejects unknown keys and a second copy would drift. */
   redirects: {
     '/products': '/audit/',
     '/products/ai-visibility-audit': '/audit/',
